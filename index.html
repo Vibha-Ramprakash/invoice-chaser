@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Invoice Chaser · Full Setup Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F5F0E8;--warm:#E8DFD3;--white:#FFFFFF;--dark:#2D2320;--mid:#7A6B62;
+  --berry:#A8174A;--pink:#F2B8C6;--gingham:#E8A0A0;--sage:#6B8856;--dark-sage:#3D5230;--burgundy:#7A1B1B;
+  --font-display:'Playfair Display',Georgia,serif;--font-body:'DM Sans',-apple-system,sans-serif;
+  --radius-sm:6px;--radius-md:10px;--radius-lg:14px;--radius-full:999px;
+  --shadow-card:0 2px 12px rgba(45,35,32,.06);--shadow-lift:0 4px 20px rgba(45,35,32,.10);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font-body);background:var(--cream);color:var(--dark);line-height:1.65;padding:30px 24px 64px;}
+.wrap{max-width:760px;margin:0 auto;}
+h1{font-family:var(--font-display);font-size:38px;font-weight:800;line-height:1.12;}
+h2{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.2;}
+h3{font-family:var(--font-display);font-size:17px;font-weight:600;}
+p{font-size:14.5px;color:var(--dark);margin-bottom:12px;}
+.lead{font-size:16px;color:var(--mid);}
+.divider{width:48px;height:3px;background:var(--berry);border-radius:2px;margin:14px 0 18px;}
+.badge{display:inline-flex;align-items:center;gap:7px;background:var(--white);border:1.5px solid var(--berry);color:var(--berry);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;padding:5px 12px;border-radius:var(--radius-full);}
+.badge::before{content:'';width:6px;height:6px;background:var(--berry);border-radius:50%;}
+.section{margin-top:38px;}
+.step-tag{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--berry);margin-bottom:6px;}
+.card{background:var(--white);border:1px solid var(--warm);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-card);margin:16px 0;}
+.card-accent-berry{border-left:4px solid var(--berry);}
+.card-accent-sage{border-left:4px solid var(--sage);}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;}
+.route{background:#FBF7F2;border:1px solid var(--warm);border-radius:10px;padding:14px 15px;display:flex;flex-direction:column;gap:4px;}
+.route .rtag{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--berry);}
+.route b{font-family:'Playfair Display',serif;font-size:16px;color:var(--ink);}
+.route .rdesc{font-size:12.5px;color:var(--mid);line-height:1.5;}
+@media(max-width:560px){.routes{grid-template-columns:1fr;}}
+.prompt-box{background:#FBF7F2;border:1px solid var(--warm);border-left:4px solid var(--berry);border-radius:var(--radius-md);padding:16px 20px;margin:12px 0 18px;}
+.prompt-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--berry);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.copybtn{font-family:var(--font-body);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--berry);border:none;border-radius:5px;padding:4px 10px;cursor:pointer;}
+.copybtn:hover{opacity:.9;}.copybtn.done{background:var(--sage);}
+.prompt-text{font-size:13px;color:var(--dark);line-height:1.7;font-family:'DM Sans',monospace;white-space:pre-wrap;}
+.cost-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0;}
+.cost{background:var(--white);border:1px solid var(--warm);border-radius:var(--radius-md);padding:16px;text-align:center;}
+.cost-num{font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--berry);}
+.cost-label{font-size:11.5px;color:var(--mid);margin-top:4px;}
+.tag{display:inline-block;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:600;}
+.tag-sage{background:#F1F4EF;color:var(--sage);border:1px solid #C8D9BE;}
+.tag-amber{background:#FEF8E8;color:#8B6800;border:1px solid #E8D8A0;}
+.tag-burg{background:#FDF0F0;color:var(--burgundy);border:1px solid #E8C0C0;}
+a{color:var(--berry);font-weight:600;text-decoration:none;border-bottom:1px solid var(--gingham);}
+a:hover{opacity:.8;}
+ul{margin:0 0 12px 20px;}li{font-size:14.5px;margin-bottom:7px;}
+.steps-num{counter-reset:s;list-style:none;margin-left:0;}
+.steps-num li{counter-increment:s;position:relative;padding-left:38px;margin-bottom:14px;}
+.steps-num li::before{content:counter(s);position:absolute;left:0;top:0;background:var(--berry);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+.loop{background:var(--white);border:1px solid var(--warm);border-radius:var(--radius-md);padding:16px 20px;font-family:var(--font-display);font-size:15px;color:var(--dark);text-align:center;font-weight:600;}
+.dark-panel{background:var(--dark);border-radius:var(--radius-lg);padding:30px;margin-top:20px;}
+.dark-panel h2,.dark-panel h3{color:var(--cream);}
+.dark-panel p{color:#C8BDB8;}
+.dark-panel .accent{color:var(--pink);}
+.btn-cta{display:inline-block;background:var(--berry);color:#fff;font-weight:700;font-size:15px;padding:13px 26px;border-radius:var(--radius-sm);border-bottom:none;margin-top:14px;}
+.foot{margin-top:40px;text-align:center;font-size:12px;color:var(--mid);}
+.skill-name{font-family:var(--font-display);font-weight:700;color:var(--berry);}
+code{background:#FBF0F4;color:var(--berry);font-family:'SFMono-Regular',Consolas,monospace;font-size:.88em;padding:1px 6px;border-radius:5px;border:1px solid #F3D9E2;}
+.subnav{max-width:760px;margin:0 auto 22px;padding:0 4px;}
+.navbtn{display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans',-apple-system,sans-serif;font-size:12.5px;font-weight:700;text-decoration:none;background:#A8174A;color:#fff;padding:9px 16px;border-radius:8px;border:none;}
+.navbtn.ghost{background:#fff;color:#A8174A;border:1.5px solid #A8174A;}
+.navbtn:hover{opacity:.9;}
+.ribbon{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--berry);color:#fff;border-radius:var(--radius-md);padding:14px 18px;margin:22px 0 6px;box-shadow:var(--shadow-lift);}
+.ribbon .ribbon-tag{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:var(--pink);color:var(--dark);padding:4px 11px;border-radius:999px;flex:none;}
+.ribbon .ribbon-txt{font-size:13.5px;font-weight:600;color:#fff;margin:0;}
+.ribbon b{color:#fff;}
+.conn{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--warm);}
+.conn:last-child{border-bottom:none;}
+.conn .ic{font-size:18px;flex:none;line-height:1.2;}
+.conn .nm{font-weight:700;}
+.conn .meta{font-size:13px;color:var(--mid);margin-top:2px;}
+.email{background:var(--white);border:1px solid var(--warm);border-radius:var(--radius-md);padding:16px 18px;margin:12px 0;}
+.email-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+.email-when{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--dark);}
+.email-sub{font-size:12px;color:var(--mid);font-weight:600;}
+.email-body{font-size:12.5px;color:var(--dark);background:#FBF7F2;border:1px solid var(--warm);border-radius:var(--radius-sm);padding:12px 14px;line-height:1.6;white-space:pre-wrap;}
+.mini-note{font-size:12px;color:var(--mid);font-style:italic;margin-top:6px;}
+</style>
+</head>
+<body>
+
+<div class="subnav"><a class="navbtn" href="invoice-chaser-v2.html">See the live Invoice Chaser dashboard →</a></div>
+
+<div class="wrap">
+
+  <span class="badge">Free Guide · @vibha.in.progress</span>
+  <h1 style="margin-top:16px;">The Invoice Chaser</h1>
+  <div class="divider"></div>
+  <p class="lead">The money you already earned should not sit in someone else's account because chasing it is awkward. This is the whole system that reads who owes you, writes the reminders in your voice, and follows up every single week until you are actually paid. Every connector, every prompt to copy, and one paste that sets the whole thing up for you. No new software to learn.</p>
+
+  <div class="ribbon">
+    <span class="ribbon-tag">Read first</span>
+    <p class="ribbon-txt">Nothing ever sends on its own. Claude <b>reads, writes and drafts</b>, you read it and hit send. Your ledger stays on <b>your</b> machine.</p>
+  </div>
+
+  <!-- WHAT YOU'RE BUILDING -->
+  <div class="section">
+    <div class="step-tag">What you're building</div>
+    <h2>One loop that chases your invoices for you</h2>
+    <p>Three small jobs, wired into one loop that runs itself. You approve, it does the rest.</p>
+    <div class="loop">Read the books&nbsp; →&nbsp; Write in your voice&nbsp; →&nbsp; Chase weekly&nbsp; →&nbsp; Get paid&nbsp; →&nbsp; (repeat)</div>
+    <p style="margin-top:14px;">It has three parts. <b>The Bookkeeper</b> reads who owes you and how late they are. <b>The Scribe</b> writes the reminders in your tone. <b>The Chaser</b> wakes up every week, updates a live dashboard, and tells you exactly who needs a firmer nudge.</p>
+  </div>
+
+  <!-- TWO ROUTES -->
+  <div class="section">
+    <div class="step-tag">Pick your route</div>
+    <h2>Two ways to set this up</h2>
+    <p>You do not have to do both. Connect your tools in Step 1, then choose whichever feels right, they end up in exactly the same place.</p>
+    <div class="routes">
+      <div class="route"><span class="rtag">Route A · fastest</span><b>The one paste</b><span class="rdesc">Drop in the <a href="#master">master prompt</a> and Claude builds all three parts, the dashboard, and the weekly task for you. Near-zero manual setup.</span></div>
+      <div class="route"><span class="rtag">Route B · hands-on</span><b>Step by step</b><span class="rdesc">Run the three part-prompts (Bookkeeper, Scribe, Chaser) one at a time, so you watch each piece get built. Same result, more control.</span></div>
+    </div>
+  </div>
+
+  <!-- COST -->
+  <div class="section">
+    <div class="step-tag">What it costs</div>
+    <h2>Free to run</h2>
+    <div class="cost-grid">
+      <div class="cost"><div class="cost-num">Free</div><div class="cost-label">QuickBooks or Zoho Books connector, both official</div></div>
+      <div class="cost"><div class="cost-num">Free</div><div class="cost-label">Gmail connector + weekly Scheduled Task</div></div>
+      <div class="cost"><div class="cost-num">Free</div><div class="cost-label">CSV import, if your tool has no connector</div></div>
+    </div>
+    <p>There is no extra subscription and no agency retainer. The only thing you are already paying for is your Claude plan. Everything the Invoice Chaser touches is a free connector or a plain CSV file.</p>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="section">
+    <div class="step-tag">Step 1</div>
+    <h2>Connect your books and your email</h2>
+    <ol class="steps-num">
+      <li>Open <a href="https://claude.ai">Claude</a> and go to <b>Settings → Connectors</b> (also called the <a href="https://claude.com/connectors">Connectors directory</a>). Connect the accounting tool you actually use.</li>
+      <li>On <b>QuickBooks</b>? Connect the official <a href="https://www.intuit.com/anthropic/">QuickBooks connector</a> (the Intuit and Anthropic one). On <b>Zoho Books</b>? Connect the <a href="https://claude.com/connectors/zoho-books">Zoho Books connector</a>. One sign-in, one time. This is the "official connector most people don't know about."</li>
+      <li>On <b>Busy, Tally, Marg, Vyapar, FreshBooks, Wave</b> or anything without a connector? No problem. Export your outstanding-invoices report as a <b>CSV</b> and either upload it into the project, or keep it in one folder Claude can read. Same result, the Bookkeeper reads it the same way.</li>
+      <li>Connect <b>Gmail</b> (Settings → Connectors → Google) so the Scribe can drop finished reminders straight into your Gmail drafts. It only ever drafts. You press send.</li>
+      <li>Make a new <b>Project</b>, name it <b>"Invoice Chaser,"</b> and paste the instructions below into <b>Project Settings → Instructions.</b> This is the personality the whole system runs on.</li>
+    </ol>
+    <div class="prompt-box">
+      <div class="prompt-label"><span>Paste into Project Instructions</span><button class="copybtn" onclick="copyPrompt(this)">Copy</button></div>
+      <div class="prompt-text">You are my invoice chaser and reminder writer. Your job is to read who owes me money, write the reminders in my voice, and keep chasing every week until I am paid.
+
+Rules:
+- Pull my real unpaid and overdue invoices from my connected books (QuickBooks or Zoho Books) before anything else. If I have no connector, ask me for a CSV of my outstanding invoices.
+- For every invoice show the client, amount owed, the date it was raised, the due date, and how many days overdue it is. Most overdue first.
+- Write reminders in my tone, warm and plain, never rude. Escalate gently: a friendly nudge, then a firm follow up, then a clear final notice.
+- You read, write, draft and track. You never send anything. You give me paste ready drafts and I hit send.
+- Keep my numbers on my machine. Plain English, no jargon.</div>
+    </div>
+  </div>
+
+  <!-- WHAT'S A CONNECTOR -->
+  <div class="section">
+    <div class="step-tag">In plain English</div>
+    <h2>Wait, what are these connectors?</h2>
+    <p>None of this needs code. Here is what each piece actually is.</p>
+    <div class="card">
+      <div class="conn"><span class="ic">📚</span><div><div class="nm">QuickBooks connector <span class="tag tag-sage">free · official</span></div><div class="meta">The official Intuit and Anthropic connection. Claude reads your invoices and who has paid, straight from QuickBooks, over a secure sign-in. Your books are never used to train Claude.</div></div></div>
+      <div class="conn"><span class="ic">📗</span><div><div class="nm">Zoho Books connector <span class="tag tag-sage">free · official</span></div><div class="meta">A built-in Claude connector for Zoho Books. It can even track outstanding invoices for you. If Zoho is your accounting tool, this is your one click.</div></div></div>
+      <div class="conn"><span class="ic">📄</span><div><div class="nm">A CSV file <span class="tag tag-sage">free</span></div><div class="meta">Just a spreadsheet export. Every accounting tool has an "export" button. Drop that file where Claude can read it and it becomes your ledger. This is how you connect a tool that has no official connector yet.</div></div></div>
+      <div class="conn"><span class="ic">✉️</span><div><div class="nm">Gmail connector <span class="tag tag-sage">free</span></div><div class="meta">Lets Claude write a reminder and place it in your Gmail drafts, ready for you to read and send. It drafts, you send. Nothing leaves your outbox without you.</div></div></div>
+      <div class="conn"><span class="ic">⏰</span><div><div class="nm">A Scheduled Task <span class="tag tag-sage">free</span></div><div class="meta">A little alarm clock for Claude. You set it once and it wakes up every Monday to re-check your books and refresh the chase, even when you are not looking. (It runs while your Claude app is open.)</div></div></div>
+    </div>
+  </div>
+
+  <!-- MASTER PROMPT -->
+  <div class="section" id="master">
+    <div class="step-tag">Route A · the shortcut</div>
+    <h2>One paste that builds the whole thing</h2>
+    <p>Do not want to go piece by piece? Once your connectors are on (Step 1), paste this single prompt into your Invoice Chaser project and Claude sets up all three parts, the dashboard, and the weekly autopilot for you. It will pause and ask for your yes at every point that matters.</p>
+    <div class="prompt-box">
+      <div class="prompt-label"><span>The master build prompt</span><button class="copybtn" onclick="copyPrompt(this)">Copy</button></div>
+      <div class="prompt-text">Be my Invoice Chaser. Set up and run the whole system for me, step by step, checking with me before anything leaves my outbox.
+
+1. READ THE BOOKS. Pull my unpaid and overdue invoices from my connected accounting tool (QuickBooks or Zoho Books). If I have no connector, ask me to upload a CSV of my outstanding invoices. For each one list the client, amount owed, the date the invoice was raised, the due date, and days overdue. Show it as a clean table, most overdue first.
+
+2. LEARN MY VOICE. Ask me to paste 3 to 5 emails I have already sent to clients so you can match my tone. If I do not have any handy, use a warm, plain default. Then for every overdue invoice write a 3 step reminder sequence: a friendly nudge around day 7, a firm follow up around day 21, and a clear final notice around day 45. Fill in the client, amount, invoice number and dates automatically. Show me every draft to approve. Never send without my explicit yes.
+
+3. CHASE WEEKLY. Build me a live dashboard artifact with three views: the ledger (who owes what), the drafts (in my voice), and an outreach board (who has had which reminder, who paid, who has gone quiet). Then create a Scheduled Task that runs every Monday at 9am: re-read my books, mark anyone who paid as cleared, move anyone still unpaid to their next reminder stage, refresh the dashboard, and send me a short summary of who now needs a firmer nudge.
+
+You read, write, draft and track. I approve and send. Keep my numbers on my machine. Plain English, no jargon.</div>
+    </div>
+    <p class="mini-note">That single paste is the "no manual setup" route. The three prompts below are the same system, broken up, if you would rather build it one part at a time.</p>
+  </div>
+
+  <!-- STEP 2 · THE 3 PARTS -->
+  <div class="section">
+    <div class="step-tag">Route B · one part at a time</div>
+    <h2>The three parts, and the prompt for each</h2>
+    <p style="margin-top:-4px;">Only need this if you skipped the master prompt above. Otherwise Route A already built all three.</p>
+
+    <div class="card card-accent-berry">
+      <h3><span class="skill-name">1 · The Bookkeeper</span></h3>
+      <p>Reads your books and builds the one thing you actually need: a clear list of who owes you, how much, when the invoice was raised, and how late they are.</p>
+      <div class="prompt-box"><div class="prompt-label"><span>Prompt</span><button class="copybtn" onclick="copyPrompt(this)">Copy</button></div><div class="prompt-text">Read my unpaid and overdue invoices from my connected books (QuickBooks or Zoho Books). If I have no connector, ask me for a CSV. Build me a table: client, amount owed, date raised, due date, days overdue, and whether I have chased them yet. Sort most overdue first, and total up what I am owed.</div></div>
+    </div>
+
+    <div class="card card-accent-berry">
+      <h3><span class="skill-name">2 · The Scribe</span> <span class="tag tag-amber">written in your voice</span></h3>
+      <p>Feed it a few emails you have already sent and it learns how you write. Then it drafts a gentle-to-firm sequence for every overdue invoice, ready for you to approve. No robotic "per our records" reminders.</p>
+      <div class="prompt-box"><div class="prompt-label"><span>Prompt</span><button class="copybtn" onclick="copyPrompt(this)">Copy</button></div><div class="prompt-text">Here are 3 to 5 emails I have sent clients before, learn my tone from them. Now for every overdue invoice, write a 3 step reminder sequence in my voice: a friendly nudge around day 7, a firm follow up around day 21, and a clear final notice around day 45. Fill in the client, amount, invoice number and dates for me. Show me each draft to approve, and put the approved ones in my Gmail drafts. Do not send anything.</div></div>
+      <p style="margin-bottom:0;font-size:13px;"><b>No sent emails to hand?</b> Use the ready-made default pack lower down. It works out of the box, and you can edit a line or two to sound more like you.</p>
+    </div>
+
+    <div class="card card-accent-berry">
+      <h3><span class="skill-name">3 · The Chaser</span> <span class="tag tag-sage">runs itself</span></h3>
+      <p>The part that means you never think about it again. A live dashboard plus a weekly task that re-reads your books, clears anyone who paid, and flags who has gone quiet.</p>
+      <div class="prompt-box"><div class="prompt-label"><span>Prompt</span><button class="copybtn" onclick="copyPrompt(this)">Copy</button></div><div class="prompt-text">Build me a live Invoice Chaser dashboard artifact with three views: the ledger (who owes what, how late), the drafts (my reminders by client), and an outreach board showing who has had which reminder, who paid, and who has gone quiet. Each time I open it, refresh from my books. Mark-paid on a client should drop my outstanding total and log it.</div></div>
+      <p style="margin-bottom:0;"><a class="btn-cta" href="invoice-chaser-v2.html" style="margin-top:4px;">See the live dashboard →</a></p>
+    </div>
+  </div>
+
+  <!-- DEFAULT EMAILS -->
+  <div class="section">
+    <div class="step-tag">Your starter templates</div>
+    <h2>The default reminder pack</h2>
+    <p>Three escalating reminders, warm and plain, ready to use today. Claude fills in the details in curly brackets automatically. Feed it your own emails and it will rewrite these in your exact tone, but if you have nothing to hand, these send perfectly well as they are.</p>
+
+    <div class="email">
+      <div class="email-h"><span class="email-when">Day 7 · Friendly nudge</span><span class="email-sub">Subject: Quick nudge on invoice {InvoiceNo}</span></div>
+      <div class="email-body">Hi {ClientName},
+
+Hope things are good at your end. Just floating this one back to the top of your inbox: invoice {InvoiceNo} for {Amount} went out on {DateRaised} and is now due.
+
+No rush at all, I know inboxes pile up. If it is already in motion, please ignore me. If not, the payment details are on the invoice and I am happy to resend it.
+
+Thanks so much,
+{YourName}</div>
+    </div>
+
+    <div class="email">
+      <div class="email-h"><span class="email-when">Day 21 · Firm follow-up</span><span class="email-sub">Subject: Following up on invoice {InvoiceNo}</span></div>
+      <div class="email-body">Hi {ClientName},
+
+Following up on invoice {InvoiceNo} for {Amount}. It is now {DaysOverdue} days past its due date and still showing as unpaid on my end.
+
+Our agreed terms were payment within {Terms} days, so I would appreciate this being settled this week. If there is a hold-up or something you need from me to process it, just tell me and I will sort it out the same day.
+
+Could you confirm when I can expect this to clear?
+
+Thanks,
+{YourName}</div>
+    </div>
+
+    <div class="email">
+      <div class="email-h"><span class="email-when">Day 45 · Final notice</span><span class="email-sub">Subject: Final reminder on invoice {InvoiceNo}</span></div>
+      <div class="email-body">Hi {ClientName},
+
+This is my final reminder on invoice {InvoiceNo} for {Amount}, now {DaysOverdue} days past due. I have sent two reminders already, so I want to be clear and direct while keeping this friendly.
+
+Please arrange payment by {Deadline}. If it is not settled by then, I will need to pause any further work while we get this resolved.
+
+If there is a real problem paying, I would much rather hear it and work out a plan with you. Please reply and let me know either way.
+
+Thanks,
+{YourName}</div>
+    </div>
+    <p class="mini-note">To make these yours: paste them to Claude with "rewrite these three in my tone, here are some emails I have actually sent," then attach a few. That single step is the only bit only you can do.</p>
+  </div>
+
+  <!-- STEP 3 · AUTOPILOT -->
+  <div class="section">
+    <div class="step-tag">Step 3 · make it run itself</div>
+    <h2>Put the chase on autopilot</h2>
+    <p>This is the difference between a one-time favour and a system. One scheduled task and the chase keeps going without you. <b>Used Route A?</b> Claude already set this up, so this is just the manual version if you want it.</p>
+    <div class="prompt-box"><div class="prompt-label"><span>Prompt</span><button class="copybtn" onclick="copyPrompt(this)">Copy</button></div><div class="prompt-text">Set up a Scheduled Task that runs every Monday at 9am. It should re-read my books, mark anyone who paid since last week as cleared, move anyone still unpaid to their next reminder stage, refresh my Invoice Chaser dashboard, and message me a short summary: who paid, who has gone quiet, and who now needs a firmer reminder ready to send.</div></div>
+    <p>Now every Monday you open Claude to a tidy summary and a set of drafts waiting for your yes, instead of a nagging mental note to "chase those invoices sometime." <span style="font-size:12.5px;color:var(--mid);">One honest note: scheduled tasks run while your Claude app is open, so leave it running Monday morning.</span></p>
+  </div>
+
+  <!-- CONNECT ANYTHING -->
+  <div class="section">
+    <div class="step-tag">The bit the video promised</div>
+    <h2>Connect (almost) any tool</h2>
+    <p>Only a few accounting tools have an official connector today. Here is how to plug in the rest, so nobody is left out.</p>
+    <div class="card">
+      <div class="conn"><span class="ic">✅</span><div><div class="nm">Has an official connector</div><div class="meta">QuickBooks and Zoho Books connect directly. Many payment tools (Stripe, PayPal, Square) also have Claude connectors, useful if that is where your invoices actually live. Connect once in Settings → Connectors.</div></div></div>
+      <div class="conn"><span class="ic">📄</span><div><div class="nm">No connector yet (Busy, Tally, Marg, Vyapar, FreshBooks, Wave)</div><div class="meta">Export your outstanding-invoices report as a CSV, then upload it to the project or keep it in one folder Claude reads. Re-export whenever you want fresh numbers. The whole loop works exactly the same.</div></div></div>
+      <div class="conn"><span class="ic">📊</span><div><div class="nm">You invoice by hand</div><div class="meta">Keep one simple Google Sheet with client, amount, date raised and paid-yes-or-no. Connect Google Sheets or Drive and Claude reads it like a ledger. No accounting software needed at all.</div></div></div>
+    </div>
+  </div>
+
+  <!-- TOOLKIT -->
+  <div class="section">
+    <div class="step-tag">Every link in one place</div>
+    <h2>Your toolkit</h2>
+    <div class="card">
+      <ul style="margin-bottom:0;">
+        <li><a href="https://claude.ai">Claude</a>, where the whole thing runs</li>
+        <li><a href="https://claude.com/connectors">Claude Connectors directory</a>, connect your tools here (free)</li>
+        <li><a href="https://www.intuit.com/anthropic/">QuickBooks connector</a>, the official Intuit and Anthropic one (free)</li>
+        <li><a href="https://claude.com/connectors/zoho-books">Zoho Books connector</a>, built-in, can track invoices too (free)</li>
+        <li>Gmail connector, so drafts land in your outbox (free, in Settings → Connectors)</li>
+        <li>Scheduled Tasks, the weekly autopilot (free, built into Claude)</li>
+        <li>A CSV export from any other tool, your universal fallback (free)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="dark-panel">
+    <h2>Want me to set this up <span class="accent">with</span> you?</h2>
+    <p style="margin-top:8px;">Not everyone wants to wire up connectors and projects themselves, and that is completely fine. If you would rather have it built <em>for</em> your business, with the reminders tuned to your voice and the weekly chase running on your real invoices, book a paid working session with me. We set the whole loop up together, live.</p>
+    <a class="btn-cta" href="https://www.vibha.is/taking-meetings">Book a session → vibha.is/taking-meetings</a>
+  </div>
+
+  <div class="foot">Made by Vibha · @vibha.in.progress · save this, you'll come back to it every time an invoice goes quiet</div>
+
+</div>
+
+<script>
+function flashBtn(btn,ok){
+  btn.textContent=ok?'Copied ✓':'Select it, then Ctrl/Cmd+C';
+  btn.classList.toggle('done',ok);
+  setTimeout(function(){btn.textContent='Copy';btn.classList.remove('done');},2200);
+}
+function selectNode(node){
+  try{var r=document.createRange();r.selectNodeContents(node);var s=window.getSelection();s.removeAllRanges();s.addRange(r);}catch(e){}
+}
+function copyPrompt(btn){
+  var box=btn.closest('.prompt-box');
+  var node=box.querySelector('.prompt-text');
+  var txt=node.innerText;
+  // Primary: hidden textarea + execCommand. This is synchronous inside the click
+  // gesture and works in the sandboxed artifact frame where the async API is blocked.
+  var ok=false;
+  try{
+    var ta=document.createElement('textarea');
+    ta.value=txt;
+    ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.top='0';ta.style.left='0';ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.focus();ta.select();ta.setSelectionRange(0,txt.length);
+    ok=document.execCommand('copy');
+    document.body.removeChild(ta);
+  }catch(e){ok=false;}
+  if(ok){flashBtn(btn,true);return;}
+  // Secondary: async clipboard API (works when permitted)
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){flashBtn(btn,true);})
+      .catch(function(){selectNode(node);flashBtn(btn,false);});
+    return;
+  }
+  // Last resort: select the text so the person can copy it by hand
+  selectNode(node);flashBtn(btn,false);
+}
+</script>
+</body>
+</html>
